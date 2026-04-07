@@ -3,6 +3,23 @@
  * Maps custom 2048-word ciphers to BIP-39 indices
  */
 
+function toBase64(bytes) {
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function fromBase64(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
 // Simple BIP-39 wordlist (first 100 words for demo)
 const BIP39_WORDS = [
   'abandon', 'ability', 'able', 'about', 'above', 'absent', 'absolute', 'abuse',
@@ -227,8 +244,8 @@ export async function exportCipherEncrypted(cipherWords, password) {
 
   return JSON.stringify({
     version: 1,
-    encrypted: Buffer.from(encrypted).toString('base64'),
-    salt: Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64')
+    encrypted: toBase64(encrypted),
+    salt: toBase64(crypto.getRandomValues(new Uint8Array(16)))
   });
 }
 
@@ -248,7 +265,7 @@ export async function importCipherEncrypted(encryptedJson, password) {
   const keyArray = new Uint8Array(hashBuffer);
   
   // Decrypt
-  const encrypted = new Uint8Array(Buffer.from(data.encrypted, 'base64'));
+  const encrypted = fromBase64(data.encrypted);
   const decrypted = new Uint8Array(encrypted.length);
   
   for (let i = 0; i < encrypted.length; i++) {

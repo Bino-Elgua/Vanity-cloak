@@ -9,7 +9,9 @@ import { CHAINS } from './chains'
 
 export async function generateSeedPhrase() {
   const entropy = crypto.getRandomValues(new Uint8Array(32))
-  const mnemonic = bip39.entropyToMnemonic(Buffer.from(entropy))
+  const mnemonic = bip39.entropyToMnemonic(
+    Array.from(entropy).map(b => b.toString(16).padStart(2, '0')).join('')
+  )
   return mnemonic
 }
 
@@ -27,8 +29,8 @@ export function deriveFromSeed(seed, chainId = 'ethereum') {
   const child = root.derivePath(path)
   
   return {
-    privateKey: child.privateKey.toString('hex'),
-    publicKey: child.publicKey.toString('hex'),
+    privateKey: Array.from(child.privateKey).map(b => b.toString(16).padStart(2, '0')).join(''),
+    publicKey: Array.from(child.publicKey).map(b => b.toString(16).padStart(2, '0')).join(''),
     path,
     chainId,
   }
